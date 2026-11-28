@@ -1,0 +1,34 @@
+# Publica en Instagram (@vimwebchile) lo que esté en programados/ cuando le llegue su hora.
+# Corre en los servidores de GitHub cada 15 minutos: no necesita el PC encendido.
+# Para probar sin publicar: pestaña Actions > "Publicar en Instagram" > Run workflow (con "simular" marcado).
+name: Publicar en Instagram
+
+on:
+  schedule:
+    - cron: '*/15 * * * *'
+  workflow_dispatch:
+    inputs:
+      simular:
+        description: 'Solo revisar (token, fechas y links), sin publicar'
+        type: boolean
+        default: true
+
+permissions:
+  contents: write
+
+concurrency:
+  group: publicar-instagram
+  cancel-in-progress: false
+
+jobs:
+  publicar:
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@v4
+      - name: Publicar lo que toque
+        env:
+          IG_TOKEN: ${{ secrets.IG_TOKEN }}
+          IG_ID: '17841474376152614'
+          SIMULAR: ${{ (github.event_name == 'workflow_dispatch' && inputs.simular) && '1' || '0' }}
+        run: python3 bot/publicar_github.py
